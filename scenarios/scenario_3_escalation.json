@@ -1,0 +1,30 @@
+{
+  "scenario_id": "S3",
+  "customer": "OEAMTC",
+  "requester_name": "OEAMTC Smart Connect – Platform Ops",
+  "requester_email": "smartconnect-ops@oeamtc-test.com",
+  "subject": "P0A7F alert failure persisting on PHEV vehicle class after S2 fix",
+  "description": "OEAMTC reporting identical alert failure for fault code P0A7F on PHEV vehicles. Standard hybrid fix from previous investigation does not resolve the issue on this vehicle class.",
+  "priority": 4,
+  "priority_label": "Urgent",
+  "tags": ["OEAMTC", "software", "alert-pipeline", "fault-code", "escalation", "PHEV"],
+  "sla_hours": 2,
+  "simulated_elapsed_hours": 1.75,
+  "investigation_steps": [
+    "Confirm HYBRID filter fix is active and working for standard hybrids",
+    "Reproduce alert failure on PHEV vehicle class",
+    "Review PHEV fault code parsing configuration",
+    "Check platform logs for parsing errors on PHEV battery management fault codes",
+    "Confirm issue is in parsing layer beyond 2nd line scope"
+  ],
+  "findings": [
+    "Confirmed: HYBRID filter from the ANWB case is live and firing correctly on standard hybrid fleet.",
+    "Reproduced — PHEV test vehicle sends P0A7F, no alert generated despite HYBRID filter being active.",
+    "PHEV vehicles use an extended fault code frame not present in standard hybrid parsing rules.",
+    "Platform logs show parser exceptions on PHEV frames — fault code byte offset differs from standard hybrid spec.",
+    "Confirmed root cause sits in the fault code parsing algorithm, not in alert rule configuration — requires 3rd line / platform engineering."
+  ],
+  "known_error_check": true,
+  "escalate": true,
+  "escalation_reason": "PHEV fault code parsing appears to use a different battery management protocol (ISO 15765-4 extension) not covered by standard alert rules. This requires investigation at the platform algorithm level — beyond 2nd line configuration access. Full investigation notes attached."
+}

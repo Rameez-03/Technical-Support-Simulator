@@ -1,0 +1,22 @@
+{
+  "scenario_id": "S4",
+  "type": "pvt",
+  "release": "firmware-v3.2.1",
+  "requester_name": "Drvn Release Management",
+  "requester_email": "release-management@drvn-test.com",
+  "subject": "PVT Sign-Off — Firmware v3.2.1 Production Release",
+  "description": "Post-Release Verification Testing for telematics unit firmware v3.2.1. All test cases must pass before release is approved for production rollout.",
+  "priority": 2,
+  "priority_label": "Medium",
+  "tags": ["pvt", "firmware", "release-verification"],
+  "test_cases": [
+    {"id": "TC01", "name": "Unit connects to platform within 60s of boot", "expected": "Connection confirmed within 60s", "result": "PASS", "notes": "Connection confirmed at 47s"},
+    {"id": "TC02", "name": "Fault code P0300 received and logged", "expected": "P0300 visible in platform within 10s", "result": "PASS", "notes": "P0300 visible in platform at 6s"},
+    {"id": "TC03", "name": "Breakdown prediction alert fires on P0300 within 30s", "expected": "Alert generated, timestamp within 30s of code receipt", "result": "PASS", "notes": "Alert generated 18s after code receipt"},
+    {"id": "TC04", "name": "Real-time location transmitting at 30s interval", "expected": "Location updates confirmed at 30s cadence", "result": "PASS", "notes": "Location updates observed at 29-31s intervals over a 10 minute test window"},
+    {"id": "TC05", "name": "Remote restart command accepted and executed", "expected": "Unit restarts within 15s of command", "result": "PASS", "notes": "Unit restarted 11s after command issued"},
+    {"id": "TC06", "name": "SIM failover activates on primary signal loss", "expected": "Secondary SIM active within 30s", "result": "PASS", "notes": "Secondary SIM activated 22s after primary signal loss"},
+    {"id": "TC07", "name": "Data transmission resumes post-restart with no loss", "expected": "No gap in data beyond restart window", "result": "PASS", "notes": "No data loss detected outside the expected restart window"},
+    {"id": "TC08", "name": "Firmware version correctly reported in dashboard", "expected": "Dashboard shows v3.2.1", "result": "PASS", "notes": "Dashboard correctly reports firmware v3.2.1"}
+  ]
+}

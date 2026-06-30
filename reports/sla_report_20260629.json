@@ -1,0 +1,24 @@
+{
+  "report_date": "2026-06-29",
+  "tickets": [
+    {
+      "ticket_id": 8,
+      "scenario_id": "S1",
+      "customer": "AA",
+      "priority": "High",
+      "sla_target_hours": 4,
+      "time_elapsed_hours": 2.3,
+      "sla_met": true,
+      "outcome": "Resolved",
+      "escalated": false,
+      "new_known_error_id": null
+    }
+  ],
+  "summary": {
+    "total_tickets": 1,
+    "sla_met": 1,
+    "sla_breached": 0,
+    "escalated": 0,
+    "resolved_2nd_line": 1
+  }
+}

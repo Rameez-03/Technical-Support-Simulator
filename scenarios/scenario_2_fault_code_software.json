@@ -1,0 +1,32 @@
+{
+  "scenario_id": "S2",
+  "customer": "ANWB",
+  "requester_name": "ANWB Smart Driver – Platform Ops",
+  "requester_email": "smartdriver-ops@anwb-test.com",
+  "subject": "Fault code P0A7F received but breakdown prediction alert not firing",
+  "description": "ANWB Smart Driver reporting that fault code P0A7F (Hybrid Battery Deterioration) is visible in raw data but no breakdown prediction alert is being generated. Affects hybrid vehicle fleet segment.",
+  "priority": 3,
+  "priority_label": "High",
+  "tags": ["ANWB", "software", "alert-pipeline", "fault-code"],
+  "sla_hours": 4,
+  "simulated_elapsed_hours": 3.1,
+  "investigation_steps": [
+    "Confirm fault code P0A7F is being received and logged",
+    "Review alert rule configuration for P0A7F",
+    "Compare vehicle category filter against affected vehicle type",
+    "Identify filter misconfiguration excluding HYBRID category",
+    "Update filter to include HYBRID",
+    "Verify alert fires on test vehicle"
+  ],
+  "findings": [
+    "P0A7F confirmed present in raw vehicle data feed, logged correctly with timestamp.",
+    "Alert rule exists and is enabled for P0A7F.",
+    "Rule's vehicle category filter is set to ICE_only; affected vehicles are hybrid.",
+    "Confirmed misconfiguration — HYBRID category was never added when the rule was created.",
+    "Filter updated to ICE + HYBRID via the platform config panel.",
+    "Test vehicle triggered P0A7F, breakdown prediction alert fired within 4 seconds."
+  ],
+  "known_error_check": true,
+  "escalate": false,
+  "resolution": "Alert rule for P0A7F had vehicle category filter set to ICE_only. Updated to include HYBRID. Alert pipeline confirmed functioning. Configuration error logged to known errors DB under fault-code-alert-rules."
+}

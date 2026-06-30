@@ -1,0 +1,30 @@
+{
+  "scenario_id": "S1",
+  "customer": "AA",
+  "requester_name": "AA Smart Breakdown – Fleet Ops",
+  "requester_email": "fleetops@aa-smartbreakdown-test.com",
+  "subject": "Telematics unit offline — no data transmission for 6 hours",
+  "description": "Vehicle telematics unit (Unit ID: TLM-AA-00482) has not transmitted any data since 09:14 this morning. Smart Breakdown alert pipeline is affected for this vehicle. No fault codes received.",
+  "priority": 3,
+  "priority_label": "High",
+  "tags": ["AA", "hardware", "unit-offline"],
+  "sla_hours": 4,
+  "simulated_elapsed_hours": 2.3,
+  "investigation_steps": [
+    "Check last known ping timestamp for TLM-AA-00482",
+    "Verify SIM card status via platform dashboard",
+    "Check firmware version — confirm no update in progress",
+    "Issue remote restart command",
+    "Confirm data transmission resumes post-restart"
+  ],
+  "findings": [
+    "Last ping recorded at 09:14, no transmission since — confirms reported 6-hour outage.",
+    "SIM shows active, signal strength last reported normal — rules out network/SIM issue.",
+    "Unit on firmware v3.2.0, update completed overnight at 02:10 — no update currently in progress.",
+    "Restart command issued at 11:42, acknowledged by unit within 8 seconds.",
+    "Transmission resumed at 11:44 — ping and location data both confirmed flowing."
+  ],
+  "known_error_check": true,
+  "escalate": false,
+  "resolution": "Remote restart command issued at 11:42. Unit TLM-AA-00482 resumed transmission at 11:44. Root cause: firmware process hang following overnight update. Workaround: remote restart. Logged to known errors DB."
+}

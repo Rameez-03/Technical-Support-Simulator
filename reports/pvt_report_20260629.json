@@ -1,0 +1,61 @@
+{
+  "report_date": "2026-06-29",
+  "release": "firmware-v3.2.1",
+  "tester": "2nd_line_support",
+  "test_cases": [
+    {
+      "id": "TC01",
+      "name": "Unit connects to platform within 60s of boot",
+      "result": "PASS",
+      "notes": "Connection confirmed at 47s"
+    },
+    {
+      "id": "TC02",
+      "name": "Fault code P0300 received and logged",
+      "result": "PASS",
+      "notes": "P0300 visible in platform at 6s"
+    },
+    {
+      "id": "TC03",
+      "name": "Breakdown prediction alert fires on P0300 within 30s",
+      "result": "PASS",
+      "notes": "Alert generated 18s after code receipt"
+    },
+    {
+      "id": "TC04",
+      "name": "Real-time location transmitting at 30s interval",
+      "result": "PASS",
+      "notes": "Location updates observed at 29-31s intervals over a 10 minute test window"
+    },
+    {
+      "id": "TC05",
+      "name": "Remote restart command accepted and executed",
+      "result": "PASS",
+      "notes": "Unit restarted 11s after command issued"
+    },
+    {
+      "id": "TC06",
+      "name": "SIM failover activates on primary signal loss",
+      "result": "PASS",
+      "notes": "Secondary SIM activated 22s after primary signal loss"
+    },
+    {
+      "id": "TC07",
+      "name": "Data transmission resumes post-restart with no loss",
+      "result": "PASS",
+      "notes": "No data loss detected outside the expected restart window"
+    },
+    {
+      "id": "TC08",
+      "name": "Firmware version correctly reported in dashboard",
+      "result": "PASS",
+      "notes": "Dashboard correctly reports firmware v3.2.1"
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "sign_off": "APPROVED"
+  }
+}

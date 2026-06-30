@@ -1,0 +1,57 @@
+{
+  "known_errors": [
+    {
+      "id": "KE001",
+      "title": "Firmware process hang after overnight update",
+      "symptoms": [
+        "unit offline",
+        "no data transmission",
+        "last ping >4 hours ago"
+      ],
+      "root_cause": "Firmware update process does not cleanly terminate background sync thread",
+      "workaround": "Issue remote restart command via platform",
+      "permanent_fix": "Pending 3rd line \u00e2\u20ac\u201d firmware patch scheduled for v3.2.2",
+      "affected_units": [
+        "TLM-AA-00482"
+      ],
+      "date_added": "2026-06-20",
+      "added_by": "2nd_line_support"
+    },
+    {
+      "id": "KE002",
+      "title": "P0A7F alert rule excludes HYBRID vehicle category",
+      "symptoms": [
+        "fault code received",
+        "no alert generated",
+        "hybrid vehicle",
+        "P0A7F"
+      ],
+      "root_cause": "Alert rule vehicle category filter set to ICE_only by default",
+      "workaround": "Update filter to include HYBRID in alert rule configuration",
+      "permanent_fix": "Default filter updated in v3.2.1 release",
+      "affected_customers": [
+        "ANWB"
+      ],
+      "date_added": "2026-06-20",
+      "added_by": "2nd_line_support"
+    },
+    {
+      "id": "KE003",
+      "title": "Fault code P0A7F received but breakdown prediction alert not firing",
+      "symptoms": [
+        "ANWB",
+        "software",
+        "alert-pipeline",
+        "fault-code"
+      ],
+      "root_cause": "Alert rule for P0A7F had vehicle category filter set to ICE_only. Updated to include HYBRID. Alert pipeline confirmed functioning. Configuration error logged to known errors DB under fault-code-alert-rules.",
+      "workaround": "Alert rule for P0A7F had vehicle category filter set to ICE_only. Updated to include HYBRID. Alert pipeline confirmed functioning. Configuration error logged to known errors DB under fault-code-alert-rules.",
+      "permanent_fix": "Pending review",
+      "affected_customers": [
+        "ANWB"
+      ],
+      "date_added": "2026-06-29",
+      "added_by": "2nd_line_support"
+    }
+  ]
+}
