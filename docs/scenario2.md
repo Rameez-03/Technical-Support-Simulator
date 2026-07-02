@@ -5,159 +5,117 @@
 | Field | Value |
 |---|---|
 | Customer | ANWB Smart Driver |
-| Ticket type | Incident |
-| Priority | High |
-| SLA target | 4 hours |
-| Outcome | Resolved at 2nd line |
-| SLA result | Met (3.1h elapsed) |
-
-ANWB's Smart Driver platform is receiving fault code P0A7F (Hybrid Battery Deterioration) from vehicles in its hybrid fleet, but no breakdown prediction alert is being generated. The fault code is arriving correctly, so the problem lies somewhere between ingestion and alerting. This scenario demonstrates a software configuration investigation, a new root cause discovery (no match in the known errors database), and a fix applied and verified before closure. The root cause is logged to the knowledge base as a new entry for future reference.
-
----
-
-## Step 1: Create the Ticket
-
-In Freshdesk, click **New Ticket** and fill in the following:
-
-| Field | Value |
-|---|---|
 | Subject | Fault code P0A7F received but breakdown prediction alert not firing |
-| Description | ANWB Smart Driver reporting that fault code P0A7F (Hybrid Battery Deterioration) is visible in raw data but no breakdown prediction alert is being generated. Affects hybrid vehicle fleet segment. |
-| Requester email | smartdriver-ops@anwb-test.com |
 | Type | Incident |
 | Priority | High |
 | Group | 2nd Line Support |
-| Tags | ANWB, software, alert-pipeline, fault-code |
+| Agent | Rameez Ahmed |
+| Outcome | Resolved at 2nd line, then Closed |
+| SLA result | Resolved on time (3.1h of 4h target) |
 
-Click **Submit**.
+This was the second ticket I worked manually end to end in Freshdesk. The scenario: ANWB's Smart Driver platform is receiving fault code P0A7F (Hybrid Battery Deterioration) from vehicles in its hybrid fleet, but no breakdown prediction alert is being generated. The fault code is arriving and being logged correctly, which means the problem is not in the vehicle or the data pipeline. It is somewhere in the alerting layer, likely configuration.
 
-![Ticket created in Freshdesk showing subject, priority High, group 2nd Line Support, and status Open](screenshot/s2-01-ticket-created.png)
-
----
-
-## Step 2: Add Investigation Notes (Private)
-
-Open the ticket. For each note below, click **Add Note**, make sure **Private Note** is ticked, paste the text, and save. Add them one at a time.
+This ticket is different from Scenario 1 in two important ways. First, there is no hardware fix available: no restart command, no physical unit to prod. The investigation has to trace through software config layers. Second, when this is resolved, it does not match anything in the known errors database, which means the root cause gets logged as a new entry for the first time.
 
 ---
 
-**Note 1 of 7**
-```
-Step 1/6
-Action taken: Confirm fault code P0A7F is being received and logged on the platform.
-Finding: P0A7F confirmed present in raw vehicle data feed, logged correctly with timestamp. The data is arriving cleanly. This rules out a connectivity or ingestion issue upstream of the alert layer.
-```
+## Step 1: Raised the Ticket
 
-**Note 2 of 7**
-```
-Step 2/6
-Action taken: Review alert rule configuration for fault code P0A7F.
-Finding: Alert rule exists and is enabled for P0A7F. No syntax errors in the rule definition. Proceeding to inspect filter conditions.
-```
+Created a new ticket with the ANWB fault code alert subject, Incident type, High priority, 2nd Line Support group, and tags for ANWB, software, alert-pipeline, and fault-code.
 
-**Note 3 of 7**
-```
-Step 3/6
-Action taken: Compare the vehicle category filter on the alert rule against the affected vehicle type.
-Finding: Rule's vehicle category filter is set to ICE_only. Affected vehicles are hybrid. The filter is excluding hybrid vehicles at the rule level before the alert can fire. Root cause identified.
-```
+![Ticket creation form showing subject, type Incident, priority High, group 2nd Line Support, and ANWB tags](screenshot/Scenario2Ticket.png)
 
-**Note 4 of 7**
-```
-Step 4/6
-Action taken: Determine whether the ICE_only filter is a misconfiguration or an intentional exclusion.
-Finding: Confirmed misconfiguration. HYBRID category was never added when the rule was originally created. No change request or documentation exists to suggest this exclusion was deliberate.
-```
+**Why High priority:** a breakdown prediction alert failing silently means real hybrid vehicles on ANWB's fleet are not generating alerts when a battery deterioration fault code fires. That is a live gap in roadside dispatch coverage, not a cosmetic issue. High priority sets a 4-hour SLA target.
 
-**Note 5 of 7**
-```
-Step 5/6
-Action taken: Update the vehicle category filter on the P0A7F alert rule to include HYBRID.
-Finding: Filter updated to ICE + HYBRID via the platform configuration panel. Change applied immediately, no service restart required.
-```
-
-**Note 6 of 7**
-```
-Step 6/6
-Action taken: Verify the alert fires correctly on a test vehicle after the fix.
-Finding: Test vehicle triggered fault code P0A7F. Breakdown prediction alert fired within 4 seconds. Alert pipeline confirmed functioning for hybrid vehicle class.
-```
-
-**Note 7 of 7 (Known Error Check)**
-```
-Known error check: No match found in the existing known errors database for this root cause.
-New finding: the P0A7F alert rule defaults to ICE_only vehicle category, silently excluding hybrid vehicles. This root cause has not been documented before. Logging as a new known error entry for future reference so any recurrence can be resolved faster.
-New entry: KE003 - P0A7F alert rule excludes hybrid vehicle category by default.
-```
-
-![Activity feed showing all 7 private notes in chronological order](screenshot/s2-02-investigation-notes.png)
+**Why Incident not Problem:** an Incident is an unplanned interruption to a live service. A Problem in ITSM terms would be the underlying root cause after it has been formally identified and tracked separately. At ticket creation, all we know is that something has stopped working. Incident is correct here.
 
 ---
 
-## Step 3: Post the Resolution (Public Reply)
+## Step 2: Investigated, One Step at a Time
 
-Click **Reply** (public, customer-visible). Paste the following:
+I added six investigation notes following the same Action taken / Finding format as Scenario 1, plus a seventh note for the known error check.
 
-```
-Update for ANWB Smart Driver Platform Operations.
+**Note 1: Confirm the fault code is actually arriving**
 
-Investigation confirmed that fault code P0A7F was being received and logged correctly on the platform. The issue was in the alert rule configuration: the vehicle category filter was set to ICE_only by default, which silently excluded hybrid vehicles from triggering the breakdown prediction alert.
+![Private note 1 confirming P0A7F is present in raw data feed, ruling out ingestion issue](screenshot/Scenario2Note1.png)
 
-Fix applied: the filter has been updated to include HYBRID alongside ICE. The alert pipeline has been verified on a test vehicle, with the breakdown prediction alert firing within 4 seconds of fault code receipt.
+This is always the first move on an alerting problem: confirm the input is there before investigating anything in the alerting layer. If P0A7F had not been present in the raw data, the problem would be upstream (vehicle, SIM, ingestion pipeline) and everything else would be irrelevant. It was present and logged correctly, so the problem is confirmed to be between ingestion and the alert firing.
 
-Please confirm alert notifications are now being received as expected across the ANWB hybrid fleet. If any specific vehicle is still not generating alerts, please raise a follow-up ticket referencing this one.
+**Note 2: Review the alert rule for P0A7F**
 
-Root cause logged to the known errors database for future reference.
-```
+![Private note 2 confirming alert rule exists and is enabled, no syntax errors, proceeding to filter conditions](screenshot/Scenario2Note2.png)
 
-Change the ticket **Status** to **Resolved**.
+The rule exists and is enabled. No syntax errors. This rules out the rule being broken or missing entirely, and narrows the investigation to the filter conditions on that rule.
 
-![Public resolution reply and ticket status showing Resolved](screenshot/s2-03-resolution-note.png)
+**Note 3: Check the vehicle category filter**
 
----
+![Private note 3 identifying the ICE_only filter as the root cause, hybrid vehicles excluded at rule level](screenshot/Scenario2Note3.png)
 
-## Step 4: Close the Ticket
+Root cause identified at Step 3. The vehicle category filter on the P0A7F alert rule is set to ICE_only. ANWB's affected vehicles are hybrid. The filter is silently excluding them before the alert can fire. No error is raised, no log entry, just no alert. This is why the fault code was visible in raw data but produced nothing downstream.
 
-Change the status to **Closed**. Take a final screenshot showing the complete ticket timeline: the ticket header with priority and group, all 7 private notes, the public resolution reply, and the Closed status.
+**Note 4: Determine whether ICE_only was intentional**
 
-![Full ticket timeline showing creation, all notes, resolution reply, and Closed status](screenshot/s2-04-ticket-closed.png)
+![Private note 4 confirming ICE_only filter is a misconfiguration, no change request or documentation for this exclusion](screenshot/Scenario2Note4.png)
 
----
+Before changing anything, it is worth confirming the exclusion was not deliberate. If someone had intentionally scoped the rule to ICE vehicles for a specific reason, overriding it without checking could cause a different problem. Confirmed: HYBRID was simply never added when the rule was originally created. No documentation, no change request. Safe to fix.
 
-## Knowledge Base: New Entry Logged
+**Note 5: Apply the fix**
 
-This scenario resulted in a new known error entry being added to the knowledge base. Unlike Scenario 1, where the problem was already documented, this is a genuine first occurrence.
+![Private note 5 confirming filter updated to ICE and HYBRID, change applied immediately, no restart required](screenshot/Scenario2Note5.png)
 
-| Field | Value |
-|---|---|
-| ID | KE003 |
-| Title | P0A7F alert rule excludes hybrid vehicle category by default |
-| Root cause | Alert rule vehicle category filter defaults to ICE_only, excluding hybrid vehicles |
-| Workaround | Update filter to include HYBRID in the alert rule configuration |
-| Affected customer | ANWB |
+Filter updated to include HYBRID alongside ICE via the platform configuration panel. No service restart needed, change applied immediately.
 
-![knowledge_base/known_errors.json showing the new KE003 entry appended](screenshot/s2-05-knowledge-base-updated.png)
+**Note 6: Verify the fix works**
 
----
+![Private note 6 confirming alert fires on test vehicle within 4 seconds after the fix](screenshot/Scenario2Note6.png)
 
-## SLA and Outcome
+Applied fixes have to be verified, not assumed. A test vehicle triggered P0A7F and the breakdown prediction alert fired within 4 seconds. The pipeline is functioning correctly for hybrid vehicles.
 
-| Metric | Value |
-|---|---|
-| SLA target | 4 hours |
-| Simulated time elapsed | 3.1 hours |
-| SLA met | Yes |
-| Escalated to 3rd line | No |
-| New known error logged | Yes (KE003) |
+**Note 7: Known error check**
+
+![Private note 7 confirming no known error match, logging KE003 as a new entry for ICE_only filter default](screenshot/Scenario2Note7.png)
+
+Cross-referenced the root cause against the known errors database. No match. The ICE_only default on the P0A7F alert rule had not been seen and documented before. This means it gets logged as KE003: a new known error for future reference. The next time any customer reports P0A7F alerts failing on hybrid vehicles, an analyst can match it against KE003 and resolve it in minutes rather than hours.
 
 ---
 
-## What This Demonstrates
+## Step 3: Posted the Public Resolution
 
-**Systematic elimination:** the investigation does not jump straight to the alert rule. It first confirms the fault code is arriving correctly, which narrows the problem to the alert layer before any configuration is touched. This is the difference between fixing the right thing and making random changes.
+Switched to Reply (public, customer-visible) to write the customer-facing explanation. The register is different from the private notes: no step numbers, no internal terminology, just the outcome and what was done.
 
-**Root cause vs symptom:** the symptom is "alert not firing." The root cause is "filter set to ICE_only by default, never updated for hybrid fleets." Documenting this distinction matters because the same misconfiguration could exist on other fault codes and other customers' alert rules.
+![Public reply compose view explaining the ICE_only misconfiguration fix and verification result](screenshot/Scenario2PublicReply.png)
 
-**Knowledge base contribution:** because this was a new finding, it gets logged. The next time P0A7F alerts fail for any customer, a 2nd-line analyst can match it immediately against KE003 and apply the fix in minutes rather than hours. This is the compounding value of maintaining a known errors database.
+The reply explains the root cause in plain terms, confirms the fix, asks the customer to verify on their end, and mentions the knowledge base entry. It does not expose internal investigation details or note content.
 
-**SLA outcome:** resolved in 3.1 hours of a 4-hour target. Close enough to the limit to highlight that software investigations take longer than hardware restarts, but within target.
+---
+
+## Step 4: Resolved and Closed
+
+Changed status to Resolved, then Closed.
+
+![Ticket row showing Resolved status, High priority, 2nd Line Support group, resolved on time](screenshot/Scenario2Solved.png)
+
+Freshdesk confirmed "Resolved on time" automatically, the same as Scenario 1. The SLA engine tracks the gap between ticket creation and resolution against the policy for the assigned priority.
+
+---
+
+## What I Learned
+
+**Software investigations require a different mental model than hardware.** In Scenario 1, the investigation pointed toward a physical unit and ended with a restart command. Here, there is nothing to restart. The investigation has to trace through logic layers: is the data arriving? Is the rule active? Is the rule syntactically correct? Are the filter conditions correct? Each step narrows the space of possible causes before anything is changed.
+
+**Silent exclusions are the hardest faults to spot without access to config.** The ICE_only filter produced no error, no log alert, no indication that hybrid vehicles were being excluded. From the customer's perspective, the platform simply did nothing when a fault code arrived. Without access to the alert rule configuration, this would look identical to the rule not existing at all. Understanding which layer to check first (ingestion, then rule existence, then rule conditions) is what makes the investigation efficient.
+
+**Verifying a fix is not optional.** Step 6 exists because "the config looks right" and "the alert fires correctly" are different things. A configuration change that looks correct but has a syntax issue, a caching delay, or a side effect on a related rule would pass a visual check and fail a functional one. The test vehicle verification is what turns "probably fixed" into "confirmed fixed."
+
+**The known error check has real compounding value.** This root cause had never been documented. By logging KE003 at resolution, the next analyst who sees a P0A7F alert failure on any hybrid customer fleet has a direct match waiting for them. In Scenario 1, matching KE001 meant resolving in minutes. Scenario 2 is what created that kind of shortcut for someone else.
+
+**ICE_only as a default is a systemic risk.** The misconfiguration here was not malicious or unusual. When the rule was created, the fleet may have been ICE-only. Hybrid vehicles were added later and no one updated the filter. This kind of silent scope mismatch between fleet composition and alert rule configuration is exactly the type of issue a known errors database is designed to catch before it becomes a repeat pattern.
+
+---
+
+## Improvements I Plan to Make
+
+- **Use a real email alias for the requester** (plus-addressed Gmail) instead of the test domain so the ticket does not get tagged Undelivered in screenshots. This applies to all remaining scenarios.
+- **Screenshot each individual note as it is posted** rather than capturing the full activity feed at the end. Scenario 1's per-note screenshots made the writeup more granular and easier to follow. For Scenario 2, individual note screenshots were captured and used in this document.
+- **Add ANWB as a proper Freshdesk Contact record** so multiple ANWB tickets link to a consistent contact history rather than being treated as unrelated one-offs.
+- **Validate alert rule filter coverage across all fault codes** as a follow-on action. If the ICE_only default was applied when P0A7F was created, the same default may exist on other rules. A sweep of all active alert rules for ICE_only filter values would be the logical next step after resolving this ticket.
