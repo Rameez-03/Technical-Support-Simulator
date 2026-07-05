@@ -4,145 +4,105 @@
 
 | Field | Value |
 |---|---|
-| Type | Internal release task |
+| Type | Internal release quality gate |
 | Ticket type | Problem (internal record) |
 | Priority | Medium (escalates to Urgent if any test fails) |
 | Release | Firmware v3.2.1 for telematics units |
+| Agent | Rameez Ahmed |
 | Test cases | 8 |
-| Outcome | APPROVED - all 8 tests passed |
+| Outcome | APPROVED, all 8 tests passed, ticket Closed |
 
-This scenario is different from the three support tickets. It is not a customer-reported problem. It is an internal quality gate run by the support team before a new firmware version goes live on the telematics unit fleet. If any test case fails, the release is blocked and the ticket is flagged Urgent for review. If all pass, the ticket closes with a formal sign-off.
+This scenario is different from the three support tickets. No customer reported a problem. There is no requester waiting for a reply. This is a structured internal process run by the 2nd-line support team before a new firmware version goes live on the entire customer-facing telematics unit fleet.
 
-PVT is a standard responsibility in 2nd-line telematics support because the support team is closest to the real-world behaviour of the units and is best placed to verify that a release works end to end before it reaches customer fleets.
+The support team owns PVT because they work with the units and the platform every day. A firmware release can pass all development and QA tests and still break real-world behaviour that only shows up in an integrated environment. The support team is closest to what normal looks like, so they are best placed to catch regressions before customers do.
 
----
-
-## Step 1: Create the Internal Ticket
-
-In Freshdesk, click **New Ticket** and fill in the following:
-
-| Field | Value |
-|---|---|
-| Subject | PVT Sign-Off: Firmware v3.2.1 Production Release |
-| Description | Post-Release Verification Testing for telematics unit firmware v3.2.1. All test cases must pass before this release is approved for production rollout to customer fleets. |
-| Requester email | release-management@telematics-internal.com |
-| Type | Problem |
-| Priority | Medium |
-| Group | 2nd Line Support |
-| Tags | pvt, firmware, release-verification |
-
-Click **Submit**.
-
-Note: the ticket type is **Problem** rather than Incident because this is an internal quality record, not a customer-reported fault. Freshdesk's free trial does not include a native Task type, so Problem is the closest appropriate type.
-
-![Internal PVT ticket created showing subject, priority Medium, type Problem, and status Open](screenshot/s4-01-ticket-created.png)
+Eight test cases covering the critical functions of the telematics unit. All must pass for the release to be approved. If any fail, the ticket is flagged Urgent, left open, and engineering is notified to investigate before re-testing.
 
 ---
 
-## Step 2: Run the Test Cases and Log Results (Private Notes)
+## Step 1: Raised the Internal Ticket
 
-For each test case below, add a **private note** with the result. The note format is: test case ID, name, expected result, actual result, and any observations. Add them one at a time.
+Created the ticket with Problem type rather than Incident, Medium priority, and the PVT-specific tags. No customer email, no external contact. The requester field uses an internal release management address to indicate this is an internally driven process.
 
----
+![Internal PVT ticket created showing subject PVT Sign-Off Firmware v3.2.1, type Problem, priority Medium, group 2nd Line Support, tags pvt firmware release-verification](screenshot/Scenario4Ticket.png)
 
-**Note 1 of 9**
-```
-TC01: Unit connects to platform within 60 seconds of boot
-Expected: Connection confirmed within 60s
-Result: PASS
-Observations: Connection confirmed at 47 seconds. Unit authenticated and registered on the platform correctly.
-```
+**Why Problem and not Incident:** an Incident is an unplanned interruption to a live service reported by or affecting a customer. PVT is a planned internal process. Problem is the closest available type in Freshdesk's trial tier (there is no native Task type) and is accurate in the sense that the support team is proactively verifying that no problems exist before the release ships.
 
-**Note 2 of 9**
-```
-TC02: Fault code P0300 received and logged by platform
-Expected: P0300 visible in platform within 10 seconds of transmission
-Result: PASS
-Observations: P0300 visible in platform at 6 seconds post-transmission. Fault code ingestion pipeline functioning correctly.
-```
-
-**Note 3 of 9**
-```
-TC03: Breakdown prediction alert fires on fault code P0300 within 30 seconds
-Expected: Alert generated with timestamp within 30s of code receipt
-Result: PASS
-Observations: Alert generated 18 seconds after code receipt. Alert content and routing verified correct.
-```
-
-**Note 4 of 9**
-```
-TC04: Real-time location data transmitting at correct 30-second interval
-Expected: Location updates confirmed at 30-second cadence
-Result: PASS
-Observations: Location updates observed at 29 to 31 second intervals across a 10-minute test window. Cadence within acceptable tolerance.
-```
-
-**Note 5 of 9**
-```
-TC05: Remote restart command accepted and executed by unit
-Expected: Unit restarts within 15 seconds of command being issued
-Result: PASS
-Observations: Unit restarted 11 seconds after command issued. Platform confirmed unit back online and transmitting within 45 seconds of restart.
-```
-
-**Note 6 of 9**
-```
-TC06: SIM card failover activates when primary signal is lost
-Expected: Secondary SIM active within 30 seconds of primary signal loss
-Result: PASS
-Observations: Secondary SIM activated 22 seconds after primary signal loss was simulated. Data transmission continued without interruption beyond the failover window.
-```
-
-**Note 7 of 9**
-```
-TC07: Data transmission resumes after restart with no data loss
-Expected: No gap in data stream beyond the expected restart window
-Result: PASS
-Observations: Data stream reviewed across the restart event. No missing data points outside the restart window itself. Continuity confirmed.
-```
-
-**Note 8 of 9**
-```
-TC08: Firmware version correctly reported in platform dashboard
-Expected: Dashboard displays v3.2.1
-Result: PASS
-Observations: Platform dashboard correctly shows firmware version v3.2.1 for all units in the test group. Version string matches release build exactly.
-```
-
-![Activity feed showing all 8 test case result notes logged sequentially](screenshot/s4-02-test-case-notes.png)
+**Why Medium priority at the start:** the release has not failed yet. Medium keeps it in the normal queue without displacing active customer-reported issues. If any test case had failed, the priority would change to Urgent immediately, because a firmware release about to go to thousands of vehicles that has a confirmed failure is not a Medium-priority situation.
 
 ---
 
-## Step 3: Post the Sign-Off Summary (Private Note)
+## Step 2: Ran Each Test Case and Logged Results
 
-Add a final private note summarising the overall result:
+Nine private notes in total: eight test case results and one sign-off summary. All private. There is no public reply on this ticket at any point.
 
-**Note 9 of 9**
-```
-PVT SUMMARY: Firmware v3.2.1
+**Note 1: TC01 - Unit connects to platform within 60 seconds of boot**
 
-Test cases run: 8
-Passed: 8
-Failed: 0
+![Private note 1 showing TC01 result PASS, connection confirmed at 47 seconds](screenshot/Scenario4Note1.png)
 
-Sign-off decision: APPROVED
+The most fundamental test. If the unit cannot connect to the platform after a firmware update, nothing else matters. Passed at 47 seconds, within the 60-second threshold.
 
-All test cases passed within expected parameters. No regressions identified. Firmware v3.2.1 is cleared for production rollout to customer telematics unit fleets.
+**Note 2: TC02 - Fault code P0300 received and logged by platform**
 
-Tester: 2nd Line Support
-```
+![Private note 2 showing TC02 result PASS, P0300 visible in platform at 6 seconds post-transmission](screenshot/Scenario4Note2.png)
 
-![Sign-off summary note showing 8/8 passed and APPROVED decision](screenshot/s4-03-signoff-note.png)
+Verifies the fault code ingestion pipeline is intact after the firmware change. A firmware update that breaks fault code transmission would silently remove the platform's ability to generate any breakdown alerts. Passed at 6 seconds.
+
+**Note 3: TC03 - Breakdown prediction alert fires on P0300 within 30 seconds**
+
+![Private note 3 showing TC03 result PASS, alert generated 18 seconds after code receipt](screenshot/Scenario4Note3.png)
+
+End-to-end verification of the alert pipeline: fault code received, processed, alert generated and routed correctly. This is the most customer-critical function of the platform. Passed at 18 seconds.
+
+**Note 4: TC04 - Real-time location data transmitting at 30-second interval**
+
+![Private note 4 showing TC04 result PASS, location updates at 29 to 31 second cadence across 10-minute window](screenshot/Scenario4Note4.png)
+
+Location data cadence is what enables roadside dispatch to track vehicle position in real time. A firmware change that silently altered the transmission interval would degrade dispatch accuracy without raising any fault codes. Tested across a 10-minute window. Cadence stable at 29 to 31 seconds, within acceptable tolerance.
+
+**Note 5: TC05 - Remote restart command accepted and executed**
+
+![Private note 5 showing TC05 result PASS, unit restarted 11 seconds after command, back online within 45 seconds](screenshot/Scenario4Note5.png)
+
+Remote restart is the primary remote remediation tool for units that stop transmitting, as demonstrated in Scenario 1. A firmware update that broke command reception would remove the ability to recover hung units without a physical site visit. Passed at 11 seconds.
+
+**Note 6: TC06 - SIM card failover activates on primary signal loss**
+
+![Private note 6 showing TC06 result PASS, secondary SIM active 22 seconds after primary signal loss](screenshot/Scenario4Note6.png)
+
+Units in areas with poor primary network coverage rely on SIM failover to maintain continuous data transmission. Tested by simulating primary signal loss. Secondary SIM activated at 22 seconds, data transmission continued without interruption beyond the failover window. Passed.
+
+**Note 7: TC07 - Data transmission resumes after restart with no data loss**
+
+![Private note 7 showing TC07 result PASS, no missing data points outside the restart window, continuity confirmed](screenshot/Scenario4Note7.png)
+
+Verifies that a remote restart does not create gaps in the historical data record. A unit that loses data across a restart event leaves holes in the platform's fault code and location history, which affects incident reconstruction and SLA reporting. No missing data points outside the restart window itself. Passed.
+
+**Note 8: TC08 - Firmware version correctly reported in platform dashboard**
+
+![Private note 8 showing TC08 result PASS, dashboard displays v3.2.1 for all units in test group](screenshot/Scenario4Note8.png)
+
+Confirms the firmware version string is being reported accurately after the update. If the dashboard showed the wrong version, fleet operators would have no reliable way to confirm which units were on the new firmware, making any future rollback or targeted investigation unreliable. Dashboard displays v3.2.1 correctly. Passed.
 
 ---
 
-## Step 4: Resolve and Close the Ticket
+## Step 3: Posted the Sign-Off Summary
 
-Since all tests passed, this release is approved. Change the ticket status to **Resolved**, then **Closed**.
+The ninth and final note is the formal sign-off. All 8 passed, so the decision is APPROVED.
 
-If any test case had failed, the correct action would be to change priority to **Urgent** and leave the ticket **Open**, flagging it for the engineering team to review and fix before re-testing.
+![Sign-off summary note showing 8 test cases run, 8 passed, 0 failed, sign-off decision APPROVED, firmware v3.2.1 cleared for production rollout](screenshot/Scenario4Note9.png)
 
-![Ticket showing Closed status with all notes and sign-off visible in the timeline](screenshot/s4-04-ticket-closed.png)
+The decision is stated explicitly: APPROVED. Not implied by a lack of failures, not left for someone else to infer from the test case notes. The note is the formal handoff to the operations team that this firmware version is safe to push to production.
+
+If any test had failed, this note would instead state BLOCKED, identify exactly which test case failed and what the observed behaviour was, and the ticket priority would change to Urgent before engineering was notified.
+
+---
+
+## Step 4: Resolved and Closed
+
+All 8 tests passed. Changed status to Resolved, then Closed.
+
+The ticket closes cleanly with all 9 notes in the timeline forming a complete, auditable record of the PVT run.
 
 ---
 
@@ -163,12 +123,24 @@ Overall: 8/8 passed. Release status: **APPROVED**.
 
 ---
 
-## What This Demonstrates
+## What I Learned
 
-**PVT as a 2nd-line responsibility:** post-release verification is not purely a development or QA function. In telematics support, the support team owns the sign-off because they work with the units and the platform every day and know exactly what normal behaviour looks like. A firmware release that passes unit tests in development can still break real-world behaviour that only shows up in an integrated environment.
+**PVT is a proactive responsibility, not a reactive one.** The three support tickets in this project were all responses to something that had already broken for a customer. PVT runs before anything breaks. It is the support team acting as the last line of defence between a firmware release and the customer fleet. Understanding the difference between reactive incident response and proactive quality gating is important for anyone working in a 2nd-line support role.
 
-**Structured test execution:** each test case is logged individually with an expected result, an actual result, and observations. This is not a pass/fail spreadsheet: it is an evidence trail. If a customer later reports an issue that traces back to this firmware version, the PVT record shows exactly what was tested, what was observed, and when.
+**Test case structure matters as much as the result.** Each note follows the same format: test case ID, name, expected result, actual result, and observations with specific numbers. This is not a pass/fail spreadsheet. It is an evidence trail. If a customer reports an issue three weeks after this firmware was deployed, the PVT record shows exactly what was tested, what was observed, and when. "TC01 PASS" tells you nothing. "Connection confirmed at 47 seconds, unit authenticated and registered correctly" tells you exactly what was verified.
 
-**Decision authority:** the sign-off decision (APPROVED or BLOCKED) is made explicitly in the final note, not implied. In a real release cycle, this note is the formal handoff to the operations team that the firmware is safe to push to production. If the decision were BLOCKED, the note would specify exactly which test failed and what the observed behaviour was, so engineering has a clear starting point.
+**The sign-off decision must be explicit.** The APPROVED decision in Note 9 is a formal statement, not a summary. In a real release cycle, this note is what the operations team waits for before pushing the firmware to production. An implicit sign-off ("all tests look fine") creates ambiguity about who made the decision and whether it was intentional. An explicit one creates accountability and a clear audit trail.
 
-**Escalation path on failure:** if any test had failed, the process does not just reopen the ticket. The priority changes to Urgent and it is flagged explicitly, because a failed PVT on a firmware release about to go to thousands of customer vehicles is not a normal-priority problem.
+**Knowing what each test is protecting against makes the test meaningful.** TC05 (remote restart) exists because Scenario 1 showed that remote restart is the primary recovery tool for hung units. TC06 (SIM failover) exists because units in low-coverage areas depend on it for continuity. Running these as checkbox exercises without understanding what failure would look like produces a PVT record that looks identical to one where the tests were genuinely verified. The observations field in each note is where that understanding shows.
+
+**The escalation path on failure is as important as the happy path.** This run resulted in APPROVED. But designing the process means knowing exactly what happens if it does not: priority changes to Urgent, ticket stays open, engineering is notified with the specific failing test case and observed behaviour as the starting point for their investigation. A PVT process with no defined failure path is not a quality gate, it is a formality.
+
+---
+
+## Improvements I Plan to Make
+
+- **Add a FAIL scenario version of this walkthrough** to demonstrate the escalation path when a test case does not pass. The current documentation only covers the all-pass outcome.
+- **Version the test case list** so that future firmware releases have a clear record of which test cases applied to which version. TC01 through TC08 cover v3.2.1. A different firmware version might require different or additional test cases.
+- **Set a Freshdesk SLA policy for internal PVT tickets** that reflects the actual time constraint: a PVT run should complete within a defined window before the release deployment window opens.
+- **Create a Freshdesk macro for the PVT note template** so the test case format (TC ID, expected, result, observations) is consistent across every analyst who runs a PVT, rather than being typed out from memory.
+- **Link the PVT ticket to the related firmware release record** using Freshdesk's related-ticket linking, so the audit trail connects the sign-off ticket to any subsequent incident tickets that reference the same firmware version.
