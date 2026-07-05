@@ -5,156 +5,111 @@
 | Field | Value |
 |---|---|
 | Customer | ÖAMTC Smart Connect |
-| Ticket type | Incident |
-| Priority | Urgent |
-| SLA target | 2 hours |
-| Outcome | Escalated to 3rd Line Engineering |
-| SLA result | Met (1.75h elapsed, escalated before breach) |
-
-ÖAMTC is reporting the same P0A7F alert failure seen in Scenario 2, but this time on PHEV (Plug-in Hybrid Electric Vehicle) class vehicles. The fix applied in Scenario 2 (updating the HYBRID filter on the alert rule) is already confirmed live and working correctly for standard hybrids. The failure is persisting specifically on PHEVs despite the fix being in place, which means this is a different underlying problem.
-
-This scenario demonstrates the escalation path: a 2nd-line analyst investigates fully, identifies that the root cause is in the platform's fault code parsing layer (beyond configuration access), writes a structured handoff note, and reassigns the ticket to 3rd Line Engineering before the SLA clock runs out.
-
----
-
-## Step 1: Create the Ticket
-
-In Freshdesk, click **New Ticket** and fill in the following:
-
-| Field | Value |
-|---|---|
 | Subject | P0A7F alert failure persisting on PHEV vehicle class after HYBRID filter fix |
-| Description | ÖAMTC Smart Connect reporting that fault code P0A7F (Hybrid Battery Deterioration) is still not triggering breakdown prediction alerts on PHEV vehicles. The HYBRID vehicle category filter fix applied to the ANWB case is confirmed active. Issue is specific to PHEV class vehicles. |
-| Requester email | smartconnect-ops@oeamtc-test.com |
 | Type | Incident |
 | Priority | Urgent |
-| Group | 2nd Line Support |
-| Tags | OEAMTC, software, alert-pipeline, fault-code, PHEV, escalation |
+| Group | 2nd Line Support (reassigned to 3rd Line Engineering) |
+| Agent | Rameez Ahmed |
+| Outcome | Escalated to 3rd Line Engineering |
+| SLA result | Met (1.75h elapsed of 2h Urgent target, escalated with 0.25h remaining) |
 
-Click **Submit**.
+This was the third ticket I worked manually in Freshdesk and the most demanding of the three. ÖAMTC Smart Connect is reporting that fault code P0A7F (Hybrid Battery Deterioration) is still not triggering breakdown prediction alerts on PHEV vehicles, even after the HYBRID filter fix applied in Scenario 2 is confirmed live and working for standard hybrids. On the surface it looks like the same problem. It is not.
 
-Note: this ticket opens as **Urgent** with a **2-hour SLA**. ÖAMTC runs live roadside dispatch and cannot tolerate extended gaps in breakdown prediction coverage.
-
-![Ticket created in Freshdesk showing subject, priority Urgent, group 2nd Line Support, and status Open](screenshot/s3-01-ticket-created.png)
-
----
-
-## Step 2: Add Investigation Notes (Private)
-
-Open the ticket. For each note below, click **Add Note**, tick **Private Note**, paste the text, and save. Add them one at a time.
+This scenario is about knowing where the boundary of 2nd-line scope is, reaching it through a structured investigation, and escalating with a handoff that means 3rd Line Engineering can start work immediately rather than re-tracing what has already been done. The ticket does not get resolved here. It gets handed over in the best possible state for the team that can actually fix it.
 
 ---
 
-**Note 1 of 5**
-```
-Step 1/5
-Action taken: Confirm the HYBRID filter fix from the ANWB case (Scenario 2) is active and working for standard hybrid vehicles.
-Finding: Confirmed. The HYBRID category filter update is live. Test on a standard hybrid vehicle shows P0A7F alert firing correctly within expected latency. The existing fix is not the problem here.
-```
+## Step 1: Raised the Ticket
 
-**Note 2 of 5**
-```
-Step 2/5
-Action taken: Reproduce the alert failure on a PHEV class vehicle.
-Finding: Reproduced. A PHEV test vehicle transmitted fault code P0A7F. Despite the HYBRID filter being active, no breakdown prediction alert was generated. The failure is confirmed as PHEV-specific.
-```
+Created the ticket with Urgent priority and the PHEV-specific subject, making clear in the description that the Scenario 2 fix is already confirmed active. This is important context: anyone reading this ticket needs to know that the HYBRID filter is not the problem before they start their own investigation.
 
-**Note 3 of 5**
-```
-Step 3/5
-Action taken: Review PHEV-specific fault code parsing configuration.
-Finding: PHEV vehicles use an extended fault code frame format that differs from standard hybrid vehicles. This extended format does not appear to be covered by the existing alert rule parsing configuration.
-```
+![Ticket creation form showing subject, type Incident, priority Urgent, group 2nd Line Support, and OEAMTC escalation tags](screenshot/Scenario3Ticket.png)
 
-**Note 4 of 5**
-```
-Step 4/5
-Action taken: Check platform logs for parsing errors on PHEV battery management fault codes.
-Finding: Platform logs show parser exceptions on PHEV battery management frames. The fault code byte offset for PHEV differs from the standard hybrid spec. The parser is failing silently on these frames rather than raising a visible error.
-```
-
-**Note 5 of 5**
-```
-Step 5/5
-Action taken: Determine whether this can be resolved at 2nd line through configuration changes.
-Finding: Confirmed out of scope for 2nd line. The root cause is in the fault code parsing algorithm itself, not in the alert rule configuration. Modifying the parser requires access to the platform's core processing layer. Escalation to 3rd Line Engineering is required.
-```
-
-![Activity feed showing all 5 investigation notes](screenshot/s3-02-investigation-notes.png)
+**Why Urgent and not High:** ÖAMTC runs live roadside dispatch. A gap in breakdown prediction coverage on any vehicle class is not a background issue. It is a live operational failure for a customer whose business depends on real-time alerts. Urgent sets a 2-hour SLA, half the time allowed on High priority tickets, which means the investigation has to move faster and the escalation decision has to come earlier.
 
 ---
 
-## Step 3: Add the Escalation Handoff Note (Private)
+## Step 2: Investigated, One Step at a Time
 
-Add one final private note structured as a formal handoff for the 3rd Line Engineering team. This note should give them everything they need without having to re-read the full ticket thread.
+Five investigation notes, each following the Action taken / Finding format, then a sixth note for the formal escalation handoff.
 
-```
-ESCALATION HANDOFF: 3rd Line Engineering
+**Note 1: Confirm the Scenario 2 fix is working for standard hybrids**
 
-Summary of investigation steps taken:
-1. Confirmed the HYBRID filter fix from the ANWB case is live and working for standard hybrids.
-2. Reproduced the alert failure on a PHEV test vehicle. Failure is PHEV-specific and confirmed.
-3. Reviewed PHEV fault code parsing configuration. PHEV frames use an extended format not covered by current parsing rules.
-4. Checked platform logs. Parser exceptions confirmed on PHEV battery management frames. Byte offset mismatch between PHEV spec and standard hybrid parser.
-5. Confirmed this is beyond 2nd line configuration access. Root cause is in the parsing algorithm layer.
+![Private note 1 confirming the HYBRID filter fix is live and P0A7F alerts are firing correctly for standard hybrid vehicles](screenshot/Scenario3Note1.png)
 
-What was ruled out:
-- Alert rule configuration (HYBRID filter is active and correct for standard hybrids)
-- Fault code ingestion (P0A7F is arriving and being logged correctly from PHEV vehicles)
-- Network or SIM issues (not relevant, data is reaching the platform)
+Before doing anything else, confirm that the fix from Scenario 2 is not the problem. If it had been rolled back or had not applied correctly, this would be a configuration issue resolved the same way as before. It is live and working. Standard hybrid vehicles are generating P0A7F alerts. The failure is specifically PHEV. This single step stops the investigation going in the wrong direction.
 
-SLA status: 1.75 hours elapsed of a 2-hour Urgent target. 0.25 hours remaining at time of escalation.
+**Note 2: Reproduce the failure on a PHEV vehicle**
 
-Recommended next action: investigate the fault code parsing algorithm for PHEV battery management frames. The parser appears to be using the standard ISO 15765 hybrid byte offset rather than the extended PHEV variant. A parser rule update or a new parsing profile for PHEV class may be required.
+![Private note 2 confirming alert failure reproduced on PHEV test vehicle despite HYBRID filter being active](screenshot/Scenario3Note2.png)
 
-All investigation notes are attached to this ticket. Customer (OEAMTC) has not yet been updated pending 3rd line diagnosis.
-```
+Confirm the problem is real and repeatable before investigating the cause. A PHEV test vehicle transmitted P0A7F. No alert fired. The failure is confirmed and PHEV-specific. With two data points now established (standard hybrid working, PHEV failing), the investigation can focus on what is different between the two vehicle classes.
 
-![Escalation handoff note posted as a private note on the ticket](screenshot/s3-03-escalation-note.png)
+**Note 3: Review PHEV-specific parsing configuration**
 
----
+![Private note 3 identifying that PHEV vehicles use an extended fault code frame format not covered by current parsing configuration](screenshot/Scenario3Note3.png)
 
-## Step 4: Reassign to 3rd Line Engineering
+PHEV vehicles use an extended fault code frame format that differs from standard hybrids. This is the first structural difference between the two vehicle classes that the investigation surfaces, and it points toward the parsing layer rather than the alert rule configuration. The fix applied in Scenario 2 (updating the filter) only touched the alert rule. Something below that is failing for PHEVs.
 
-With the handoff note in place, reassign the ticket:
+**Note 4: Check platform logs for parsing errors**
 
-1. Find the **Group** field (usually in the ticket properties panel on the right side).
-2. Change it from **2nd Line Support** to **3rd Line Engineering**.
-3. Change the ticket **Status** to **Pending**.
-4. Save the changes.
+![Private note 4 showing parser exceptions on PHEV battery management frames, byte offset mismatch between PHEV spec and standard hybrid parser](screenshot/Scenario3Note4.png)
 
-The ticket is now in the 3rd Line Engineering queue. It is not resolved. It is pending their investigation.
+Platform logs confirm parser exceptions specifically on PHEV battery management frames. The fault code byte offset used by PHEV vehicles differs from the standard hybrid spec, and the parser is using the wrong offset. Crucially, it is failing silently: no visible error is surfaced, just a frame that does not produce output. This is the same class of silent failure as the ICE_only filter in Scenario 2, but at a lower level of the stack. The root cause is now identified. The question is whether 2nd line can fix it.
 
-![Ticket properties showing Group changed to 3rd Line Engineering and status Pending](screenshot/s3-04-reassigned.png)
+**Note 5: Confirm escalation is required**
+
+![Private note 5 confirming root cause is in the parsing algorithm layer, beyond 2nd line configuration access, escalation to 3rd Line Engineering required](screenshot/Scenario3Note5.png)
+
+The answer is no. Fixing the parser byte offset requires access to the platform's core processing layer, not the configuration panel. 2nd line can modify alert rules and filter conditions. It cannot modify parsing algorithms. This step is important because it makes the escalation decision explicit and documented, rather than just reassigning the ticket with no explanation of why.
 
 ---
 
-## Step 5: Final Screenshot
+## Step 3: Posted the Escalation Handoff Note
 
-Take a screenshot of the full ticket timeline: all 5 investigation notes, the escalation handoff note, and the current status showing Pending with the 3rd Line Engineering group assigned.
+The sixth note is not another investigation step. It is a formal handoff document for 3rd Line Engineering. The goal is to give the receiving team everything they need to start their investigation without reading through the preceding five notes in detail.
 
-![Full ticket timeline with all notes and Pending status assigned to 3rd Line Engineering](screenshot/s3-05-ticket-pending.png)
+![Escalation handoff note posted as a private note, structured with investigation summary, what was ruled out, SLA status, and recommended next action for 3rd line](screenshot/Scenario3Note6.png)
 
----
+The handoff has four parts:
 
-## SLA and Outcome
+1. **Summary of investigation steps taken.** What was checked and what each check found.
+2. **What was ruled out.** Alert rule configuration, fault code ingestion, network issues. 3rd line does not need to re-check these.
+3. **SLA status.** 1.75 hours elapsed of a 2-hour Urgent target, 0.25 hours remaining at the time of escalation. 3rd line needs to know this is already close to the wire.
+4. **Recommended next action.** A specific technical direction: the fault code parsing algorithm for PHEV battery management frames, likely a byte offset mismatch between the PHEV extended spec and the standard ISO 15765 hybrid offset used by the current parser.
 
-| Metric | Value |
-|---|---|
-| SLA target | 2 hours (Urgent) |
-| Simulated time elapsed | 1.75 hours |
-| SLA met | Yes (escalated with 0.25h remaining) |
-| Escalated to 3rd line | Yes |
-| Resolution | Pending 3rd line investigation |
+Writing the handoff note before reassigning is the correct order. If the ticket is reassigned first, it moves to the 3rd line queue before the context is in place.
 
 ---
 
-## What This Demonstrates
+## Step 4: Reassigned to 3rd Line Engineering, Status Set to Pending
 
-**Knowing when to escalate:** 2nd-line support is not expected to fix everything. The skill is knowing when you have reached the boundary of what configuration access allows, and escalating before the SLA clock runs out rather than after. The decision to escalate here is made at Step 5, with 0.25 hours remaining, not after the breach.
+Changed the Group field from 2nd Line Support to 3rd Line Engineering and the status to Pending.
 
-**Structured handoff:** the escalation note is not a message saying "I can not fix this, over to you." It documents exactly what was tried, what was ruled out, the current SLA status, and a specific technical recommendation for what 3rd line should look at. The receiving team can read the handoff note and start their investigation immediately without re-tracing work that has already been done.
+![Ticket showing Group reassigned to 3rd Line Engineering and status Pending, with full note timeline visible](screenshot/Scenario3Escalation.png)
 
-**SLA awareness under urgency:** Urgent priority means a 2-hour window, not 4 hours. The investigation is more focused and the escalation decision comes earlier because there is less time. This mirrors real 2nd-line work where the priority level directly influences the pace and depth of investigation before passing to the next team.
+Pending is the correct status here. The ticket is not resolved. It is not open for 2nd line to continue working. It is waiting on 3rd line. Pending reflects that state accurately and keeps the SLA clock in the right position for the next team.
 
-**Distinguishing similar problems:** this is the same fault code, the same symptom, and the same customer as Scenario 2 on the surface. The investigation correctly identifies that the root cause is different (parsing algorithm vs filter misconfiguration) and treats it as a separate, harder problem requiring a different escalation path rather than applying the same fix and hoping for the best.
+---
+
+## What I Learned
+
+**Escalation is a skill, not a failure.** 2nd-line support is not expected to fix everything. The expectation is that you investigate as far as your access and tools allow, identify where the boundary is, and hand over with enough context that the receiving team does not lose time re-tracing work. Escalating after a thorough investigation is doing the job correctly. Escalating immediately without investigation wastes 3rd line's time on problems that could have been resolved at 2nd line.
+
+**The handoff note is the most important thing you write on an escalation ticket.** The five investigation notes exist to build an evidence trail. The escalation note exists to compress that trail into a usable brief. A 3rd line engineer should be able to read the handoff note and immediately know what the problem is, what was already ruled out, how much time is left on the SLA, and where to start their own investigation. This is the professional standard for escalation documentation.
+
+**Silent failures at different stack layers look identical from the customer's perspective.** In Scenario 2, the ICE_only filter silently excluded hybrid vehicles at the alert rule level. In Scenario 3, the parser byte offset mismatch silently dropped PHEV frames at the parsing layer. Both produced exactly the same symptom: fault code arriving, no alert firing. The only way to distinguish them is to trace through each layer in order. Jumping straight to the alert rule configuration and applying the same fix would have changed nothing and cost time.
+
+**Urgent priority changes the tempo of the whole investigation.** A 2-hour SLA is not just a tighter deadline than a 4-hour one. It means you have to reach the escalation decision with time remaining for the handoff, not after the breach. The escalation at 1.75 hours left 0.25 hours of buffer, which is tight. Starting the known error check and handoff note earlier would have created more margin.
+
+**Distinguishing similar problems is a core diagnostic skill.** Same fault code, same symptom, different customer, different vehicle class. A less careful investigation might have applied the Scenario 2 fix and marked it resolved. The deliberate first step of confirming the existing fix was working before investigating anything else is what prevented that. Each ticket needs its own investigation, even when the surface presentation looks familiar.
+
+---
+
+## Improvements I Plan to Make
+
+- **Use a real email alias for the requester** so the ticket does not generate an Undelivered tag in screenshots.
+- **Set an explicit 2-hour Urgent SLA policy in Freshdesk** so the SLA badge reflects a deliberately configured business rule rather than a platform default.
+- **Add ÖAMTC as a Freshdesk Contact record** so their tickets have a consistent contact history.
+- **Draft a standard escalation handoff template** as a Freshdesk macro. The four-part structure (steps taken, ruled out, SLA status, recommended action) is repeatable. A canned template would make the handoff faster to write under time pressure and more consistent across analysts.
+- **Log PHEV parsing failure as a known error entry** once 3rd line diagnoses the root cause. Currently KE002 covers P0A7F for ANWB (the filter misconfiguration). A PHEV-specific parsing entry should be added once the fix is confirmed, so future PHEV alert failures on any customer can be matched immediately.
